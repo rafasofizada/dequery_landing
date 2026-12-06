@@ -69,7 +69,7 @@ export function ExpressionUnfoldingStage() {
 
       <div className='stage-body'>
         <div className='expr-grid-wrap'>
-          <div className='expr-tree-table'>
+          <div className={`expr-tree-table ${expanded ? 'is-expanded' : ''}`}>
             <div className='expr-head-group-title'>Filter Conditions</div>
             <div className='expr-cols-row' style={{ gridTemplateColumns: colTemplate }}>
               <div className='expr-col-head is-root'>
@@ -500,72 +500,74 @@ export function WindowFunctionStage() {
             <div><span className='sql-kw'>FROM</span> series_rows;</div>
           </div>
 
-          <div className='win-tables-wrap'>
-            <div className='win-table-box'>
-              <div className='win-table-title'>FROM series_rows</div>
-              <table className='corr-table win-table'>
-                <thead>
-                  <tr>
-                    <th>id</th>
-                    <th>val</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {inputRows.map((row, idx) => {
-                    const inWindow = highlightedIds.has(row.rowId);
-                    const isCurrent = idx === hoveredRowIdx;
-                    return (
-                      <tr
-                        key={row.rowId}
-                        className={`${inWindow ? 'win-row-member' : ''} ${isCurrent ? 'win-row-current' : ''}`}
-                      >
-                        <td>{row.id}</td>
-                        <td>{row.val}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+          <div className='win-tables-scroll'>
+            <div className='win-tables-wrap'>
+              <div className='win-table-box'>
+                <div className='win-table-title'>FROM series_rows</div>
+                <table className='corr-table win-table'>
+                  <thead>
+                    <tr>
+                      <th>id</th>
+                      <th>val</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {inputRows.map((row, idx) => {
+                      const inWindow = highlightedIds.has(row.rowId);
+                      const isCurrent = idx === hoveredRowIdx;
+                      return (
+                        <tr
+                          key={row.rowId}
+                          className={`${inWindow ? 'win-row-member' : ''} ${isCurrent ? 'win-row-current' : ''}`}
+                        >
+                          <td>{row.id}</td>
+                          <td>{row.val}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
 
-            <div className='win-table-box win-result-box' ref={resultBoxRef}>
-              <div className='win-table-title'>SELECT (Hover row to inspect window)</div>
-              <table className='corr-table win-table'>
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>id</th>
-                    <th>val</th>
-                    <th>Window frame values</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {inputRows.map((row, idx) => {
-                    const frameIds = activeSpec.getFrameIds(idx);
-                    const frameVals = inputRows.filter((r) => frameIds.includes(r.rowId)).map((r) => r.id);
-                    const isHovered = idx === hoveredRowIdx;
-                    return (
-                      <tr
-                        key={row.rowId}
-                        ref={(el) => {
-                          resultRowRefs.current[idx] = el;
-                        }}
-                        onMouseEnter={() => {
-                          setAutoPlay(false);
-                          setHoveredRowIdx(idx);
-                        }}
-                        className={`win-result-row ${isHovered ? 'is-hovered' : ''}`}
-                      >
-                        <td>{row.rowId}</td>
-                        <td>{row.id}</td>
-                        <td>{row.val}</td>
-                        <td className='win-array-cell'>[{frameVals.join(', ')}]</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              <AnimatedStageCursor x={cursorPos.x} y={cursorPos.y} visible={autoPlay} />
+              <div className='win-table-box win-result-box' ref={resultBoxRef}>
+                <div className='win-table-title'>SELECT (Hover row to inspect window)</div>
+                <table className='corr-table win-table'>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>id</th>
+                      <th>val</th>
+                      <th>Window frame values</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {inputRows.map((row, idx) => {
+                      const frameIds = activeSpec.getFrameIds(idx);
+                      const frameVals = inputRows.filter((r) => frameIds.includes(r.rowId)).map((r) => r.id);
+                      const isHovered = idx === hoveredRowIdx;
+                      return (
+                        <tr
+                          key={row.rowId}
+                          ref={(el) => {
+                            resultRowRefs.current[idx] = el;
+                          }}
+                          onMouseEnter={() => {
+                            setAutoPlay(false);
+                            setHoveredRowIdx(idx);
+                          }}
+                          className={`win-result-row ${isHovered ? 'is-hovered' : ''}`}
+                        >
+                          <td>{row.rowId}</td>
+                          <td>{row.id}</td>
+                          <td>{row.val}</td>
+                          <td className='win-array-cell'>[{frameVals.join(', ')}]</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                <AnimatedStageCursor x={cursorPos.x} y={cursorPos.y} visible={autoPlay} />
+              </div>
             </div>
           </div>
         </div>

@@ -168,7 +168,7 @@ export function App() {
             <a href='#waitlist' className='btn btn-primary'>Join waitlist</a>
           </div>
 
-          <DemoVideo name='hero-step-debug' label='Step-by-step SQL execution across CTEs, nested scopes, and stages' />
+          <DemoVideo name='hero-step-debug' label='Step-by-step SQL execution across CTEs, nested scopes, and stages' mobileMinWidth={840} />
         </section>
 
         <section className='features-list'>
@@ -186,7 +186,7 @@ export function App() {
                 Trace any value across every <code>FROM</code>, <code>JOIN</code>, filter, and aggregation — search filters persist as you step through each stage so you can watch rows enter, narrow down, or get dropped at the exact condition.
               </p>
             </div>
-            <DemoVideo name='join-result-filtered' label='Trace values across FROM, JOIN, filter, and AGGREGATION' />
+            <DemoVideo name='join-result-filtered' label='Trace values across FROM, JOIN, filter, and AGGREGATION' mobileMinWidth={680} />
           </article>
 
           <article className='feature-block feature-split'>
@@ -207,12 +207,15 @@ export function App() {
               </p>
             </div>
             <div className='demo-frame'>
-              <img
-                className='feature-full-shot'
-                src='/demos/group-by-having-agg.png'
-                alt='GROUP BY rowspans, HAVING filter results, and unfolded aggregate expressions'
-                loading='lazy'
-              />
+              <div className='demo-shot-scroll'>
+                <img
+                  className='feature-full-shot'
+                  src='/demos/group-by-having-agg.png'
+                  alt='GROUP BY rowspans, HAVING filter results, and unfolded aggregate expressions'
+                  loading='lazy'
+                />
+              </div>
+              <span className='demo-pan-hint' aria-hidden='true'>Swipe to pan ↔</span>
             </div>
           </article>
 
@@ -243,7 +246,7 @@ export function App() {
                 Execute against your local PostgreSQL or directly inside the browser via WebAssembly, mutate rows, and re-run your debug step in seconds.
               </p>
             </div>
-            <DemoVideo name='local-pglite-console' label='In-browser SQL console' />
+            <DemoVideo name='local-pglite-console' label='In-browser SQL console' mobileMinWidth={840} />
           </article>
         </section>
 
