@@ -1,4 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+function AnimatedStageCursor({ x, y, visible }: { x: number; y: number; visible: boolean }) {
+  return (
+    <div
+      className={`stage-anim-cursor ${visible ? 'is-visible' : ''}`}
+      style={{ transform: `translate3d(${x}px, ${y}px, 0)` }}
+      aria-hidden='true'
+    >
+      <svg width='18' height='18' viewBox='0 0 24 24' fill='none'>
+        <path
+          d='M5 3L19 11.5L12.2 13.6L9.4 20.2L5 3Z'
+          fill='#f4f4f5'
+          stroke='#09090b'
+          strokeWidth='1.8'
+          strokeLinejoin='round'
+        />
+      </svg>
+    </div>
+  );
+}
 
 /**
  * Stageshow Interactive Frame 1: Hierarchical Expression Unfolding
@@ -52,8 +72,8 @@ export function ExpressionUnfoldingStage() {
           <div className='expr-tree-table'>
             <div className='expr-head-group-title'>Filter Conditions</div>
             <div className='expr-cols-row' style={{ gridTemplateColumns: colTemplate }}>
-              <div className='expr-col-head' style={{ backgroundColor: 'hsl(215, 56%, 16%)' }}>
-                <div className='expr-head-leaf'>
+              <div className='expr-col-head is-root'>
+                <div className='expr-header-cell expr-head-leaf'>
                   <button
                     type='button'
                     className='expr-toggle-btn'
@@ -65,29 +85,29 @@ export function ExpressionUnfoldingStage() {
                   >
                     {expanded ? '▼' : '▶'}
                   </button>
-                  <span>status='completed' AND amount&gt;200</span>
+                  <span>status=&apos;completed&apos; AND amount&gt;200</span>
                 </div>
               </div>
 
               {expanded && (
                 <>
-                  <div className='expr-col-head expr-child-col' style={{ backgroundColor: 'hsl(215, 56%, 20%)' }}>
-                    <div className='expr-depth-bar' />
-                    <div className='expr-head-leaf'>o.status='completed'</div>
+                  <div className='expr-col-head expr-child-col'>
+                    <div className='expr-header-cell expr-depth-bar' />
+                    <div className='expr-header-cell expr-head-leaf'>o.status=&apos;completed&apos;</div>
                   </div>
-                  <div className='expr-col-head expr-child-col' style={{ backgroundColor: 'hsl(215, 56%, 24%)' }}>
-                    <div className='expr-depth-bar' />
-                    <div className='expr-depth-bar' />
-                    <div className='expr-head-leaf'>o.status</div>
+                  <div className='expr-col-head expr-child-col'>
+                    <div className='expr-header-cell expr-depth-bar' />
+                    <div className='expr-header-cell expr-depth-bar' />
+                    <div className='expr-header-cell expr-head-leaf'>o.status</div>
                   </div>
-                  <div className='expr-col-head expr-child-col' style={{ backgroundColor: 'hsl(215, 56%, 28%)' }}>
-                    <div className='expr-depth-bar' />
-                    <div className='expr-head-leaf'>o.amount&gt;200</div>
+                  <div className='expr-col-head expr-child-col'>
+                    <div className='expr-header-cell expr-depth-bar' />
+                    <div className='expr-header-cell expr-head-leaf'>o.amount&gt;200</div>
                   </div>
-                  <div className='expr-col-head expr-child-col' style={{ backgroundColor: 'hsl(215, 56%, 32%)' }}>
-                    <div className='expr-depth-bar' />
-                    <div className='expr-depth-bar' />
-                    <div className='expr-head-leaf'>o.amount</div>
+                  <div className='expr-col-head expr-child-col'>
+                    <div className='expr-header-cell expr-depth-bar' />
+                    <div className='expr-header-cell expr-depth-bar' />
+                    <div className='expr-header-cell expr-head-leaf'>o.amount</div>
                   </div>
                 </>
               )}
@@ -119,14 +139,23 @@ export function ExpressionUnfoldingStage() {
           </div>
         </div>
 
-        {expanded && (
-          <div className='stage-caption-pill'>
-            <span className='stage-caption-dot' style={{ backgroundColor: 'var(--rose)' }} />
-            <span>
-              Row <code>cancelled / 420.00</code> passed <code>amount &gt; 200</code> but failed <code>status = 'completed'</code>.
-            </span>
-          </div>
-        )}
+        <div className='stage-caption-pill'>
+          <span
+            className='stage-caption-dot'
+            style={{ backgroundColor: expanded ? 'var(--rose)' : 'var(--text-muted)' }}
+          />
+          <span>
+            {expanded ? (
+              <>
+                Row <code>cancelled / 420.00</code> passed <code>amount &gt; 200</code> but failed <code>status = &apos;completed&apos;</code>.
+              </>
+            ) : (
+              <>
+                Click <code>▶</code> or <code>Unfold tree</code> to inspect each sub-expression operand side by side.
+              </>
+            )}
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -137,21 +166,57 @@ export function ExpressionUnfoldingStage() {
  */
 export function CorrelatedSubqueryStage() {
   const outerRows = [
-    { deptId: 1, shortLabel: 'Eng', deptName: 'Engineering', matches: ['Alice (145,000)', 'Bob (130,000)'], exists: true },
-    { deptId: 2, shortLabel: 'Sales', deptName: 'Sales', matches: [], exists: false },
-    { deptId: 3, shortLabel: 'Mktg', deptName: 'Marketing', matches: [], exists: false },
+    {
+      deptId: 1,
+      shortLabel: 'Eng',
+      deptName: 'Engineering',
+      matches: [
+        { name: 'Alice', salary: '145,000' },
+        { name: 'Bob', salary: '130,000' },
+      ],
+      exists: true,
+    },
+    {
+      deptId: 2,
+      shortLabel: 'Sales',
+      deptName: 'Sales',
+      matches: [],
+      exists: false,
+    },
+    {
+      deptId: 3,
+      shortLabel: 'Mktg',
+      deptName: 'Marketing',
+      matches: [],
+      exists: false,
+    },
   ];
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
+  const outerBoxRef = useRef<HTMLDivElement | null>(null);
+  const outerRowRefs = useRef<(HTMLTableRowElement | null)[]>([]);
+  const [cursorPos, setCursorPos] = useState({ x: 76, y: 58 });
 
   useEffect(() => {
     if (!autoPlay) return;
     const timer = window.setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % outerRows.length);
-    }, 2600);
+    }, 2400);
     return () => window.clearInterval(timer);
   }, [autoPlay, outerRows.length]);
+
+  useEffect(() => {
+    const box = outerBoxRef.current;
+    const rowEl = outerRowRefs.current[activeIdx];
+    if (!box || !rowEl) return;
+    const boxRect = box.getBoundingClientRect();
+    const rowRect = rowEl.getBoundingClientRect();
+    setCursorPos({
+      x: Math.round(rowRect.left - boxRect.left + rowRect.width * 0.72),
+      y: Math.round(rowRect.top - boxRect.top + rowRect.height * 0.55),
+    });
+  }, [activeIdx]);
 
   const active = outerRows[activeIdx];
 
@@ -180,16 +245,55 @@ export function CorrelatedSubqueryStage() {
       </div>
 
       <div className='stage-body'>
-        <div className='corr-layout'>
+        <div className='corr-layout-3'>
+          <div className='corr-outer-box' ref={outerBoxRef}>
+            <div className='win-table-title'>Outer rows (departments d)</div>
+            <table className='corr-table corr-outer-table'>
+              <thead>
+                <tr>
+                  <th>d.id</th>
+                  <th>d.name</th>
+                </tr>
+              </thead>
+              <tbody>
+                {outerRows.map((row, idx) => {
+                  const isActive = idx === activeIdx;
+                  return (
+                    <tr
+                      key={row.deptId}
+                      ref={(el) => {
+                        outerRowRefs.current[idx] = el;
+                      }}
+                      onMouseEnter={() => {
+                        setAutoPlay(false);
+                        setActiveIdx(idx);
+                      }}
+                      onClick={() => {
+                        setAutoPlay(false);
+                        setActiveIdx(idx);
+                      }}
+                      className={`corr-outer-row ${isActive ? 'is-active' : ''}`}
+                    >
+                      <td>{row.deptId}</td>
+                      <td>{row.deptName}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <AnimatedStageCursor x={cursorPos.x} y={cursorPos.y} visible={autoPlay} />
+          </div>
+
           <div className='corr-sql-pane'>
             <div><span className='sql-kw'>SELECT</span> d.name</div>
             <div><span className='sql-kw'>FROM</span> departments d</div>
             <div><span className='sql-kw'>WHERE EXISTS</span> (</div>
             <div className='sql-inner-highlight'>
-              <div>&nbsp;&nbsp;▶ <span className='sql-kw'>SELECT</span> <span className='sql-num'>1</span></div>
+              <div>&nbsp;&nbsp;<span className='sql-kw'>SELECT</span> <span className='sql-num'>1</span></div>
               <div>&nbsp;&nbsp;<span className='sql-kw'>FROM</span> employees e</div>
               <div>
-                &nbsp;&nbsp;<span className='sql-kw'>WHERE</span> e.department_id = <span className='sql-dep-token'>d.id ({active.deptId})</span>
+                &nbsp;&nbsp;<span className='sql-kw'>WHERE</span> e.department_id ={' '}
+                <span key={active.deptId} className='sql-dep-token'>{active.deptId}</span>
               </div>
               <div>&nbsp;&nbsp;&nbsp;&nbsp;<span className='sql-kw'>AND</span> e.salary &gt; <span className='sql-num'>120000</span></div>
             </div>
@@ -197,51 +301,49 @@ export function CorrelatedSubqueryStage() {
           </div>
 
           <div className='corr-result-pane'>
+            <div className='corr-result-head'>
+              <span className='win-table-title' style={{ borderBottom: 'none', padding: 0, background: 'transparent' }}>
+                Inner rows (d.id = {active.deptId})
+              </span>
+              <span className={`corr-exists-badge ${active.exists ? 'is-true' : 'is-false'}`}>
+                {active.exists ? '■ EXISTS = true' : '■ EXISTS = false'}
+              </span>
+            </div>
             <table className='corr-table'>
               <thead>
                 <tr>
-                  <th>Correlated: d.id</th>
-                  <th>Inner: e.name (salary)</th>
-                  <th>EXISTS</th>
+                  <th>e.name</th>
+                  <th>e.salary</th>
                 </tr>
               </thead>
               <tbody>
                 {active.matches.length > 0 ? (
-                  active.matches.map((m, i) => (
-                    <tr key={m} className='corr-row-active'>
-                      {i === 0 && <td rowSpan={active.matches.length}>{active.deptId} ({active.deptName})</td>}
-                      <td>{m}</td>
-                      {i === 0 && (
-                        <td rowSpan={active.matches.length}>
-                          <span className='bool-true'>■</span> true
-                        </td>
-                      )}
+                  active.matches.map((m) => (
+                    <tr key={m.name} className='corr-row-active'>
+                      <td>{m.name}</td>
+                      <td>{m.salary}</td>
                     </tr>
                   ))
                 ) : (
                   <tr className='corr-row-dim'>
-                    <td>{active.deptId} ({active.deptName})</td>
-                    <td><em>0 matching rows</em></td>
-                    <td>
-                      <span className='bool-false'>■</span> false
-                    </td>
+                    <td colSpan={2}><em>0 matching rows</em></td>
                   </tr>
                 )}
               </tbody>
             </table>
-
-            <div className='stage-caption-pill' style={{ marginTop: 'auto' }}>
-              <span
-                className='stage-caption-dot'
-                style={{ backgroundColor: active.exists ? 'var(--emerald)' : 'var(--rose)' }}
-              />
-              <span>
-                {active.exists
-                  ? `Outer d.id = ${active.deptId} evaluates the inner subquery against 2 matching employees.`
-                  : `Outer d.id = ${active.deptId} returns 0 inner rows → EXISTS evaluates false.`}
-              </span>
-            </div>
           </div>
+        </div>
+
+        <div className='stage-caption-pill'>
+          <span
+            className='stage-caption-dot'
+            style={{ backgroundColor: active.exists ? 'var(--emerald)' : 'var(--rose)' }}
+          />
+          <span>
+            {active.exists
+              ? `Outer row d.id = ${active.deptId} (${active.deptName}) matches ${active.matches.length} inner rows → kept in result.`
+              : `Outer row d.id = ${active.deptId} (${active.deptName}) matches 0 inner rows → filtered out.`}
+          </span>
         </div>
       </div>
     </div>
@@ -249,19 +351,99 @@ export function CorrelatedSubqueryStage() {
 }
 
 /**
- * Stageshow Interactive Frame 3: CTEs & Multi-Scope Navigation
+ * Stageshow Interactive Frame 4: Window Functions & Frame Highlighting
  */
-export function MultiScopeStage() {
-  const [selectedScope, setSelectedScope] = useState<'cte' | 'root'>('cte');
+export function WindowFunctionStage() {
+  const inputRows = [
+    { rowId: 1, id: 1, val: 'a', amount: 120 },
+    { rowId: 2, id: 2, val: 'a', amount: 240 },
+    { rowId: 3, id: 3, val: 'a', amount: 180 },
+    { rowId: 4, id: 4, val: 'a', amount: 300 },
+    { rowId: 5, id: 1, val: 'b', amount: 150 },
+    { rowId: 6, id: 2, val: 'b', amount: 210 },
+    { rowId: 7, id: 3, val: 'b', amount: 90 },
+  ];
+
+  const windowSpecs = [
+    {
+      id: 'running',
+      label: 'Running frame',
+      lines: [
+        '  ARRAY_AGG(id) OVER (',
+        '    PARTITION BY val',
+        '    ORDER BY id',
+        '  ),',
+      ],
+      getFrameIds: (idx: number) => {
+        const cur = inputRows[idx];
+        return inputRows.filter((r) => r.val === cur.val && r.id <= cur.id).map((r) => r.rowId);
+      },
+    },
+    {
+      id: 'sliding',
+      label: '1 preceding .. 1 following',
+      lines: [
+        '  ARRAY_AGG(id) OVER (',
+        '    PARTITION BY val',
+        '    ORDER BY id',
+        '    ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING',
+        '  ),',
+      ],
+      getFrameIds: (idx: number) => {
+        const cur = inputRows[idx];
+        return inputRows
+          .filter((r) => r.val === cur.val && r.id >= cur.id - 1 && r.id <= cur.id + 1)
+          .map((r) => r.rowId);
+      },
+    },
+    {
+      id: 'forward',
+      label: 'Current .. following',
+      lines: [
+        '  ARRAY_AGG(id) OVER (',
+        '    PARTITION BY val',
+        '    ORDER BY id',
+        '    ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING',
+        '  )',
+      ],
+      getFrameIds: (idx: number) => {
+        const cur = inputRows[idx];
+        return inputRows.filter((r) => r.val === cur.val && r.id >= cur.id).map((r) => r.rowId);
+      },
+    },
+  ] as const;
+
+  const [specIdx, setSpecIdx] = useState(1);
+  const [hoveredRowIdx, setHoveredRowIdx] = useState(1);
   const [autoPlay, setAutoPlay] = useState(true);
+  const resultBoxRef = useRef<HTMLDivElement | null>(null);
+  const resultRowRefs = useRef<(HTMLTableRowElement | null)[]>([]);
+  const [cursorPos, setCursorPos] = useState({ x: 180, y: 78 });
 
   useEffect(() => {
     if (!autoPlay) return;
     const timer = window.setInterval(() => {
-      setSelectedScope((prev) => (prev === 'cte' ? 'root' : 'cte'));
-    }, 3000);
+      setHoveredRowIdx((prev) => (prev + 1) % inputRows.length);
+    }, 1800);
     return () => window.clearInterval(timer);
-  }, [autoPlay]);
+  }, [autoPlay, inputRows.length]);
+
+  useEffect(() => {
+    const box = resultBoxRef.current;
+    const rowEl = resultRowRefs.current[hoveredRowIdx];
+    if (!box || !rowEl) return;
+    const boxRect = box.getBoundingClientRect();
+    const rowRect = rowEl.getBoundingClientRect();
+    setCursorPos({
+      x: Math.round(rowRect.left - boxRect.left + rowRect.width * 0.78),
+      y: Math.round(rowRect.top - boxRect.top + rowRect.height * 0.55),
+    });
+  }, [hoveredRowIdx, specIdx]);
+
+  const activeSpec = windowSpecs[specIdx];
+  const highlightedIds = new Set(activeSpec.getFrameIds(hoveredRowIdx));
+  const currentRow = inputRows[hoveredRowIdx];
+  const sliceValues = inputRows.filter((r) => highlightedIds.has(r.rowId)).map((r) => r.id);
 
   return (
     <div
@@ -271,129 +453,128 @@ export function MultiScopeStage() {
     >
       <div className='stage-toolbar'>
         <div className='stage-controls'>
-          <button
-            type='button'
-            className={`stage-pill ${selectedScope === 'cte' ? 'is-active' : ''}`}
-            onClick={() => {
-              setAutoPlay(false);
-              setSelectedScope('cte');
-            }}
-          >
-            CTE: active_employees
-          </button>
-          <button
-            type='button'
-            className={`stage-pill ${selectedScope === 'root' ? 'is-active' : ''}`}
-            onClick={() => {
-              setAutoPlay(false);
-              setSelectedScope('root');
-            }}
-          >
-            Root: SELECT
-          </button>
+          {windowSpecs.map((spec, idx) => (
+            <button
+              key={spec.id}
+              type='button'
+              className={`stage-pill ${idx === specIdx ? 'is-active' : ''}`}
+              onClick={() => {
+                setAutoPlay(false);
+                setSpecIdx(idx);
+              }}
+            >
+              {spec.label}
+            </button>
+          ))}
         </div>
       </div>
 
       <div className='stage-body'>
-        <div className='scope-stage-grid'>
-          <div className='scope-sql-box'>
-            <div><span className='sql-kw'>WITH</span> active_employees <span className='sql-kw'>AS</span> (</div>
-            <div
-              className={`scope-block ${selectedScope === 'cte' ? 'is-selected' : ''}`}
-              onClick={() => {
-                setAutoPlay(false);
-                setSelectedScope('cte');
-              }}
-              role='button'
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
+        <div className='win-layout'>
+          <div className='win-sql-pane'>
+            <div><span className='sql-kw'>SELECT</span></div>
+            <div>  id,</div>
+            <div>  val,</div>
+            {windowSpecs.map((spec, idx) => (
+              <div
+                key={spec.id}
+                role='button'
+                tabIndex={0}
+                onClick={() => {
                   setAutoPlay(false);
-                  setSelectedScope('cte');
-                }
-              }}
-            >
-              <div><span className='scope-play'>▶</span><span className='sql-kw'>SELECT</span> e.id, e.name, e.department_id</div>
-              <div>&nbsp;&nbsp;<span className='sql-kw'>FROM</span> employees e</div>
-              <div>&nbsp;&nbsp;<span className='sql-kw'>WHERE</span> e.active = <span className='sql-str'>true</span></div>
-            </div>
-            <div>)</div>
-            <div
-              className={`scope-block ${selectedScope === 'root' ? 'is-selected' : ''}`}
-              onClick={() => {
-                setAutoPlay(false);
-                setSelectedScope('root');
-              }}
-              role='button'
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  setAutoPlay(false);
-                  setSelectedScope('root');
-                }
-              }}
-            >
-              <div><span className='scope-play'>▶</span><span className='sql-kw'>SELECT</span> d.name, <span className='sql-kw'>COUNT</span>(*) <span className='sql-kw'>AS</span> order_count</div>
-              <div>&nbsp;&nbsp;<span className='sql-kw'>FROM</span> departments d</div>
-              <div>&nbsp;&nbsp;<span className='sql-kw'>JOIN</span> active_employees ae <span className='sql-kw'>ON</span> ae.department_id = d.id</div>
-              <div>&nbsp;&nbsp;<span className='sql-kw'>JOIN</span> orders o <span className='sql-kw'>ON</span> o.employee_id = ae.id</div>
-              <div>&nbsp;&nbsp;<span className='sql-kw'>GROUP BY</span> d.name</div>
-            </div>
+                  setSpecIdx(idx);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    setAutoPlay(false);
+                    setSpecIdx(idx);
+                  }
+                }}
+                className={`win-clause-line ${idx === specIdx ? 'is-selected' : ''}`}
+              >
+                {spec.lines.map((line, lIdx) => (
+                  <div key={lIdx}>{line}</div>
+                ))}
+              </div>
+            ))}
+            <div><span className='sql-kw'>FROM</span> series_rows;</div>
           </div>
 
-          <div className='corr-result-pane'>
-            {selectedScope === 'cte' ? (
-              <>
-                <div className='mini-checkpoints'>
-                  <span className='mini-chip'>SELECT</span>
-                  <span className='mini-chip-sep'>|</span>
-                  <span className='mini-chip'>FROM e</span>
-                </div>
-                <table className='corr-table'>
-                  <thead>
-                    <tr>
-                      <th>e.id</th>
-                      <th>e.name</th>
-                      <th>e.department_id</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr><td>1</td><td>Alice</td><td>1</td></tr>
-                    <tr><td>2</td><td>Bob</td><td>1</td></tr>
-                    <tr><td>3</td><td>Carol</td><td>2</td></tr>
-                    <tr><td>5</td><td>Eve</td><td>3</td></tr>
-                    <tr><td>6</td><td>Frank</td><td><em>NULL</em></td></tr>
-                  </tbody>
-                </table>
-              </>
-            ) : (
-              <>
-                <div className='mini-checkpoints'>
-                  <span className='mini-chip'>SELECT</span>
-                  <span className='mini-chip-sep'>|</span>
-                  <span className='mini-chip'>FROM d</span>
-                  <span className='mini-chip-sep'>›</span>
-                  <span className='mini-chip'>JOIN ae</span>
-                  <span className='mini-chip-sep'>›</span>
-                  <span className='mini-chip'>JOIN o</span>
-                  <span className='mini-chip-sep'>›</span>
-                  <span className='mini-chip is-agg'>AGGREGATION</span>
-                </div>
-                <table className='corr-table'>
-                  <thead>
-                    <tr>
-                      <th>department_name</th>
-                      <th>order_count</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr><td>Engineering</td><td>3</td></tr>
-                    <tr><td>Sales</td><td>1</td></tr>
-                  </tbody>
-                </table>
-              </>
-            )}
+          <div className='win-tables-wrap'>
+            <div className='win-table-box'>
+              <div className='win-table-title'>FROM series_rows</div>
+              <table className='corr-table win-table'>
+                <thead>
+                  <tr>
+                    <th>id</th>
+                    <th>val</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {inputRows.map((row, idx) => {
+                    const inWindow = highlightedIds.has(row.rowId);
+                    const isCurrent = idx === hoveredRowIdx;
+                    return (
+                      <tr
+                        key={row.rowId}
+                        className={`${inWindow ? 'win-row-member' : ''} ${isCurrent ? 'win-row-current' : ''}`}
+                      >
+                        <td>{row.id}</td>
+                        <td>{row.val}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className='win-table-box win-result-box' ref={resultBoxRef}>
+              <div className='win-table-title'>SELECT (Hover row to inspect window)</div>
+              <table className='corr-table win-table'>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>id</th>
+                    <th>val</th>
+                    <th>Window frame values</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {inputRows.map((row, idx) => {
+                    const frameIds = activeSpec.getFrameIds(idx);
+                    const frameVals = inputRows.filter((r) => frameIds.includes(r.rowId)).map((r) => r.id);
+                    const isHovered = idx === hoveredRowIdx;
+                    return (
+                      <tr
+                        key={row.rowId}
+                        ref={(el) => {
+                          resultRowRefs.current[idx] = el;
+                        }}
+                        onMouseEnter={() => {
+                          setAutoPlay(false);
+                          setHoveredRowIdx(idx);
+                        }}
+                        className={`win-result-row ${isHovered ? 'is-hovered' : ''}`}
+                      >
+                        <td>{row.rowId}</td>
+                        <td>{row.id}</td>
+                        <td>{row.val}</td>
+                        <td className='win-array-cell'>[{frameVals.join(', ')}]</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              <AnimatedStageCursor x={cursorPos.x} y={cursorPos.y} visible={autoPlay} />
+            </div>
           </div>
+        </div>
+
+        <div className='stage-caption-pill'>
+          <span>
+            Row #{currentRow.rowId} (<code>val = &apos;{currentRow.val}&apos;, id = {currentRow.id}</code>) draws from window rows{' '}
+            <code>[{sliceValues.join(', ')}]</code>.
+          </span>
         </div>
       </div>
     </div>

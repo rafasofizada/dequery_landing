@@ -1,9 +1,10 @@
 import { FormEvent, useState } from 'react';
 import { DemoVideo } from './components/DemoVideo';
+import { RowPreviewChip } from './components/RowPreviewChip';
 import {
   CorrelatedSubqueryStage,
   ExpressionUnfoldingStage,
-  MultiScopeStage,
+  WindowFunctionStage,
 } from './components/StageshowFrames';
 
 const WAITLIST_SCRIPT_URL =
@@ -173,12 +174,19 @@ export function App() {
         <section className='features-list'>
           <article className='feature-block feature-split'>
             <div className='feature-meta'>
-              <h2 className='feature-title'>Result vs. Filtered Split</h2>
+              <h2 className='feature-title feature-title-lines'>
+                <span className='title-line'>
+                  Why is <RowPreviewChip variant='included' /> in the results?
+                </span>
+                <span className='title-line'>
+                  Why <RowPreviewChip variant='excluded' /> <span className='title-emphasis'>isn&apos;t</span>?
+                </span>
+              </h2>
               <p className='feature-desc'>
-                Step to any <code>FROM</code> or <code>JOIN</code>. See which rows matched the join and filter conditions, and which rows got dropped.
+                Step through each <code>FROM</code> and <code>JOIN</code> to watch rows enter, expand, or get dropped at every condition.
               </p>
             </div>
-            <DemoVideo name='join-result-filtered' label='JOIN Result vs Filtered rows' />
+            <DemoVideo name='join-result-filtered' label='Gradual FROM and JOIN flow' />
           </article>
 
           <article className='feature-block feature-split'>
@@ -191,21 +199,38 @@ export function App() {
             <ExpressionUnfoldingStage />
           </article>
 
-          <article className='feature-block feature-split'>
-            <div className='feature-meta'>
-              <h2 className='feature-title'>GROUP BY Rowspans &amp; HAVING</h2>
+          <article className='feature-block feature-wide'>
+            <div className='feature-wide-header'>
+              <h2 className='feature-title'>GROUP BY, HAVING and aggregate functions</h2>
               <p className='feature-desc'>
-                Inspect the underlying rows inside each group alongside window-computed aggregates and passing or failing <code>HAVING</code> groups.
+                Inspect every grouped partition side by side with passing and filtered-out <code>HAVING</code> groups, and unfold aggregate expressions down to their inputs.
               </p>
             </div>
-            <DemoVideo name='aggregation-having' label='Aggregation rowspans and HAVING' />
+            <div className='demo-frame'>
+              <img
+                className='feature-full-shot'
+                src='/demos/group-by-having-agg.png'
+                alt='GROUP BY rowspans, HAVING filter results, and unfolded aggregate expressions'
+                loading='lazy'
+              />
+            </div>
+          </article>
+
+          <article className='feature-block feature-wide'>
+            <div className='feature-wide-header'>
+              <h2 className='feature-title'>Powerful, SQL-aware visualizations</h2>
+              <p className='feature-desc'>
+                See what your query is actually doing without deciphering query plans. Hover over any window function output to light up the exact partition and frame of rows that produced it.
+              </p>
+            </div>
+            <WindowFunctionStage />
           </article>
 
           <article className='feature-block feature-split'>
             <div className='feature-meta'>
               <h2 className='feature-title'>Outer Dependency Tracing</h2>
               <p className='feature-desc'>
-                Debug correlated <code>EXISTS</code> and scalar subqueries by materializing outer dependency values via <code>CROSS JOIN LATERAL</code>.
+                Correlated subqueries can&apos;t be run on their own — normally you have to copy the inner query out and manually plug in outer values one by one. Inspect the inner query directly for every outer row instead.
               </p>
             </div>
             <CorrelatedSubqueryStage />
@@ -215,30 +240,30 @@ export function App() {
             <div className='feature-meta'>
               <h2 className='feature-title'>CTEs &amp; Nested Scopes</h2>
               <p className='feature-desc'>
-                Click any scope marker in the editor to jump straight into a CTE or subquery without rewriting your query.
+                Hover or click any scope marker in the editor to step into CTEs, nested subqueries, and <code>UNION</code> branches immediately.
               </p>
             </div>
-            <MultiScopeStage />
+            <DemoVideo name='cte-nested-scopes' label='CTEs, nested subqueries, and UNION scopes' />
           </article>
 
           <article className='feature-block feature-split'>
             <div className='feature-meta'>
-              <h2 className='feature-title'>Typed Column Filtering</h2>
+              <h2 className='feature-title'>Trace values throughout your query</h2>
               <p className='feature-desc'>
-                Filter any checkpoint by column value using native PostgreSQL type casts to isolate specific groups or rows immediately.
+                Follow a specific user, department, or order across every join, filter, and aggregation — seeing where it stays in the results and where it gets dropped.
               </p>
             </div>
-            <DemoVideo name='row-search' label='Typed row search' />
+            <DemoVideo name='row-search' label='Trace values across every query step' />
           </article>
 
           <article className='feature-block feature-split'>
             <div className='feature-meta'>
               <h2 className='feature-title'>In-Browser SQL Console</h2>
               <p className='feature-desc'>
-                Execute against your local PostgreSQL or directly inside the browser via WebAssembly with an interactive SQL console.
+                Execute against your local PostgreSQL or directly inside the browser via WebAssembly, mutate rows, and re-run your debug step in seconds.
               </p>
             </div>
-            <DemoVideo name='local-pglite-console' label='In-browser SQL console' compact />
+            <DemoVideo name='local-pglite-console' label='In-browser SQL console' />
           </article>
         </section>
 
