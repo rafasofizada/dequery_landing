@@ -168,7 +168,7 @@ export function App() {
             <a href='#waitlist' className='btn btn-primary'>Join waitlist</a>
           </div>
 
-          <DemoVideo name='hero-step-debug' label='Step-by-step SQL execution' />
+          <DemoVideo name='hero-step-debug' label='Step-by-step SQL execution across CTEs, nested scopes, and stages' />
         </section>
 
         <section className='features-list'>
@@ -183,10 +183,10 @@ export function App() {
                 </span>
               </h2>
               <p className='feature-desc'>
-                Step through each <code>FROM</code> and <code>JOIN</code> to watch rows enter, expand, or get dropped at every condition.
+                Trace any value across every <code>FROM</code>, <code>JOIN</code>, filter, and aggregation — search filters persist as you step through each stage so you can watch rows enter, narrow down, or get dropped at the exact condition.
               </p>
             </div>
-            <DemoVideo name='join-result-filtered' label='Gradual FROM and JOIN flow' />
+            <DemoVideo name='join-result-filtered' label='Trace values across FROM, JOIN, filter, and AGGREGATION' />
           </article>
 
           <article className='feature-block feature-split'>
@@ -234,26 +234,6 @@ export function App() {
               </p>
             </div>
             <CorrelatedSubqueryStage />
-          </article>
-
-          <article className='feature-block feature-split'>
-            <div className='feature-meta'>
-              <h2 className='feature-title'>CTEs &amp; Nested Scopes</h2>
-              <p className='feature-desc'>
-                Hover or click any scope marker in the editor to step into CTEs, nested subqueries, and <code>UNION</code> branches immediately.
-              </p>
-            </div>
-            <DemoVideo name='cte-nested-scopes' label='CTEs, nested subqueries, and UNION scopes' />
-          </article>
-
-          <article className='feature-block feature-split'>
-            <div className='feature-meta'>
-              <h2 className='feature-title'>Trace values throughout your query</h2>
-              <p className='feature-desc'>
-                Follow a specific user, department, or order across every join, filter, and aggregation — seeing where it stays in the results and where it gets dropped.
-              </p>
-            </div>
-            <DemoVideo name='row-search' label='Trace values across every query step' />
           </article>
 
           <article className='feature-block feature-split'>
