@@ -822,9 +822,6 @@ code {
 
 .title-emphasis {
   font-style: italic;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: rgba(251, 113, 133, 0.55);
 }
 
 .row-chip-wrap {
