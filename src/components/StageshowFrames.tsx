@@ -36,14 +36,14 @@ export function ExpressionUnfoldingStage() {
   }, [autoPlay]);
 
   const rows = [
-    { id: 101, and: true, left: true, status: 'completed', right: true, amount: '450.00' },
-    { id: 103, and: false, left: false, status: 'cancelled', right: true, amount: '420.00' },
-    { id: 105, and: false, left: false, status: 'pending', right: true, amount: '250.00' },
-    { id: 108, and: true, left: true, status: 'completed', right: false, amount: '180.00' },
+    { id: 1, match: true, prefix: 'REV-', trimmed: 'REV-4010', raw: "' REV-4010'" },
+    { id: 2, match: false, prefix: 'EXP-', trimmed: 'EXP-5020', raw: "'EXP-5020'" },
+    { id: 3, match: false, prefix: 'rev-', trimmed: 'rev-4090', raw: "'rev-4090'" },
+    { id: 4, match: false, prefix: 'COGS', trimmed: 'COGS-310', raw: "'COGS-310'" },
   ];
 
   const colTemplate = expanded
-    ? '2.15fr 1.35fr 0.85fr 1.05fr 0.75fr'
+    ? '2.15fr 0.95fr 1.05fr 1.05fr'
     : '1fr';
 
   return (
@@ -85,7 +85,7 @@ export function ExpressionUnfoldingStage() {
                   >
                     {expanded ? '▼' : '▶'}
                   </button>
-                  <span>status=&apos;completed&apos; AND amount&gt;200</span>
+                  <span>LEFT(TRIM(acct_code), 4) = &apos;REV-&apos;</span>
                 </div>
               </div>
 
@@ -93,21 +93,18 @@ export function ExpressionUnfoldingStage() {
                 <>
                   <div className='expr-col-head expr-child-col'>
                     <div className='expr-header-cell expr-depth-bar' />
-                    <div className='expr-header-cell expr-head-leaf'>o.status=&apos;completed&apos;</div>
+                    <div className='expr-header-cell expr-head-leaf'>LEFT()</div>
                   </div>
                   <div className='expr-col-head expr-child-col'>
                     <div className='expr-header-cell expr-depth-bar' />
                     <div className='expr-header-cell expr-depth-bar' />
-                    <div className='expr-header-cell expr-head-leaf'>o.status</div>
-                  </div>
-                  <div className='expr-col-head expr-child-col'>
-                    <div className='expr-header-cell expr-depth-bar' />
-                    <div className='expr-header-cell expr-head-leaf'>o.amount&gt;200</div>
+                    <div className='expr-header-cell expr-head-leaf'>TRIM()</div>
                   </div>
                   <div className='expr-col-head expr-child-col'>
                     <div className='expr-header-cell expr-depth-bar' />
                     <div className='expr-header-cell expr-depth-bar' />
-                    <div className='expr-header-cell expr-head-leaf'>o.amount</div>
+                    <div className='expr-header-cell expr-depth-bar' />
+                    <div className='expr-header-cell expr-head-leaf'>acct_code</div>
                   </div>
                 </>
               )}
@@ -116,22 +113,17 @@ export function ExpressionUnfoldingStage() {
             {rows.map((r) => (
               <div
                 key={r.id}
-                className={`expr-data-row ${expanded && !r.and ? 'is-highlight' : ''}`}
+                className={`expr-data-row ${expanded && !r.match ? 'is-highlight' : ''}`}
                 style={{ gridTemplateColumns: colTemplate }}
               >
                 <div className='expr-cell'>
-                  <span className={r.and ? 'bool-true' : 'bool-false'}>■</span>
+                  <span className={r.match ? 'bool-true' : 'bool-false'}>■</span>
                 </div>
                 {expanded && (
                   <>
-                    <div className='expr-cell expr-child-col'>
-                      <span className={r.left ? 'bool-true' : 'bool-false'}>■</span>
-                    </div>
-                    <div className='expr-cell expr-child-col'>{r.status}</div>
-                    <div className='expr-cell expr-child-col'>
-                      <span className={r.right ? 'bool-true' : 'bool-false'}>■</span>
-                    </div>
-                    <div className='expr-cell expr-child-col'>{r.amount}</div>
+                    <div className='expr-cell expr-child-col'>{r.prefix}</div>
+                    <div className='expr-cell expr-child-col'>{r.trimmed}</div>
+                    <div className='expr-cell expr-child-col'>{r.raw}</div>
                   </>
                 )}
               </div>
@@ -147,7 +139,7 @@ export function ExpressionUnfoldingStage() {
           <span>
             {expanded ? (
               <>
-                Row <code>cancelled / 420.00</code> passed <code>amount &gt; 200</code> but failed <code>status = &apos;completed&apos;</code>.
+                Row <code>&apos;rev-4090&apos;</code> trimmed cleanly, but <code>LEFT(..., 4)</code> returned <code>&apos;rev-&apos;</code> instead of <code>&apos;REV-&apos;</code>.
               </>
             ) : (
               <>
@@ -335,10 +327,7 @@ export function CorrelatedSubqueryStage() {
         </div>
 
         <div className='stage-caption-pill'>
-          <span
-            className='stage-caption-dot'
-            style={{ backgroundColor: active.exists ? 'var(--emerald)' : 'var(--rose)' }}
-          />
+          <span className={active.exists ? 'bool-true' : 'bool-false'}>■</span>
           <span>
             {active.exists
               ? `Outer row d.id = ${active.deptId} (${active.deptName}) matches ${active.matches.length} inner rows → kept in result.`

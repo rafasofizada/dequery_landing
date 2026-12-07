@@ -168,7 +168,7 @@ code {
 .hero-sub {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 17px;
   color: var(--text-secondary);
   line-height: 1.5;
 }
@@ -467,7 +467,7 @@ code {
 
 .expr-cols-row {
   display: grid;
-  min-height: 70px;
+  min-height: 82px;
   transition: grid-template-columns 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -489,6 +489,10 @@ code {
 
 .expr-header-cell:nth-child(3) {
   background-color: hsl(0, 0%, 17%);
+}
+
+.expr-header-cell:nth-child(4) {
+  background-color: hsl(0, 0%, 20.5%);
 }
 
 .expr-depth-bar {
@@ -1262,7 +1266,7 @@ code {
   }
 
   .hero-sub {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .feature-block {

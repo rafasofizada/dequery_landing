@@ -162,7 +162,7 @@ export function App() {
             <div className='hero-copy'>
               <h1 className='hero-title'>Step-by-step SQL debugger for PostgreSQL.</h1>
               <p className='hero-sub'>
-                Inspect every <code>FROM</code>, <code>JOIN</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, CTE, and correlated subquery. Runs locally.
+                Inspect every <code>FROM</code>, <code>JOIN</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, CTE, and correlated subquery.
               </p>
             </div>
             <a href='#waitlist' className='btn btn-primary'>Join waitlist</a>
@@ -193,7 +193,7 @@ export function App() {
             <div className='feature-meta'>
               <h2 className='feature-title'>Expression Unfolding</h2>
               <p className='feature-desc'>
-                Expand nested boolean or arithmetic conditions into sub-expression columns to see the exact operand that flipped a row.
+                Expand any condition into sub-expression columns.
               </p>
             </div>
             <ExpressionUnfoldingStage />
@@ -203,7 +203,7 @@ export function App() {
             <div className='feature-wide-header'>
               <h2 className='feature-title'>GROUP BY, HAVING and aggregate functions</h2>
               <p className='feature-desc'>
-                Inspect every grouped partition side by side with passing and filtered-out <code>HAVING</code> groups, and unfold aggregate expressions down to their inputs.
+                See what row values went into each group, aggregate function, and why <code>HAVING</code> filtered it out.
               </p>
             </div>
             <div className='demo-frame'>
